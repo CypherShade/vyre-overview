@@ -21,7 +21,7 @@
   <h1 align="center">VYRE</h1>
 
   <p align="center">
-    <strong>Execution-Verified Vulnerability Detection for C Programs</strong>
+    <strong>Execution-Verified Vulnerability Detection for C and C++ Programs</strong>
     <br />
     <em>Prove, don't guess.</em>
     <br />
@@ -41,6 +41,9 @@
 
 > [!NOTE]
 > This is the **public overview** of VYRE, a Final Year Project at COMSATS University Islamabad. The full source code is **private for now, for academic evaluation**. All screens shown here are requirement mockups with sample data.
+
+> [!TIP]
+> **Latest update (12 Dec 2026):** the Phase 1 demo was held on 10 December 2026, with the full web dashboard running on a mock API. Since then VYRE supports **C, C++ and mixed C/C++ projects** (it was C only), and the user roles are now **Administrator, Analyst and Security Reader**. The requirements moved to SRS revision 1.1, *VYRE SRS (C and C++)*.
 
 <!-- TABLE OF CONTENTS -->
 <details>
@@ -76,7 +79,7 @@
 
 [![VYRE Dashboard][product-screenshot]](#mockups)
 
-VYRE is a locally hosted security analysis platform. It finds **memory-safety vulnerabilities in C projects**, such as heap buffer overflows (CWE-122) and use-after-free (CWE-416), and then **checks each one by running the code in an isolated sandbox**.
+VYRE is a locally hosted security analysis platform. It finds **memory-safety vulnerabilities in C and C++ projects**, such as heap buffer overflows (CWE-122) and use-after-free (CWE-416), and then **checks each one by running the code in an isolated sandbox**.
 
 VYRE follows one rule:
 
@@ -86,7 +89,7 @@ VYRE follows one rule:
 
 ### The Problem
 
-* **Memory-safety bugs are still a major risk.** Microsoft has reported that about 70% of the vulnerabilities it fixes each year are memory-safety issues. C has no bounds checking and no automatic memory management, so many of these bugs start in C code.
+* **Memory-safety bugs are still a major risk.** Microsoft has reported that about 70% of the vulnerabilities it fixes each year are memory-safety issues. C and C++ have no bounds checking and no automatic memory management, so many of these bugs start in C and C++ code.
 * **Current scanners guess, they don't prove.** Rule-based tools and AI reviewers judge code without running it. A person still has to check every alert by hand. This leads to alert fatigue, and teams end up switching off their pull-request gates.
 * **ML detectors give a score, not evidence.** About 54% of Big-Vul labels are accurate. On the cleaned PrimeVul benchmark, one leading model's F1 score falls from 68% to 3%.
 * **Fuzzing gives evidence but does not scale.** Each function needs a harness, and no fixed time budget is enough to fuzz every function in a large project.
@@ -114,24 +117,24 @@ VYRE separates **finding candidates** from **proving them**. A graph neural netw
 
 | Area | Technologies |
 |---|---|
-| Code analysis | Joern (C front end), Tree-sitter |
+| Code analysis | Joern (C/C++ front end), Tree-sitter |
 | Machine learning | PyTorch Geometric (GATv2, RGCN ablation), GraphCodeBERT, PrimeVul / Big-Vul |
 | Local LLM | Qwen2.5-Coder-7B-Instruct via Ollama (JSON-schema output) |
-| Fuzzing and sanitizers | clang, AddressSanitizer, libFuzzer |
+| Fuzzing and sanitizers | clang, clang++, AddressSanitizer, libFuzzer |
 | Sandbox | Docker with gVisor (`runsc`) |
 | Backend | Python, FastAPI, fastapi-users, Celery, Redis, PostgreSQL |
-| Frontend | React, TypeScript, Recharts, shadcn/ui |
+| Frontend | React, TypeScript, Vite, Tailwind CSS, shadcn/ui, Recharts, TanStack Query, three.js (Live view) |
 | Reporting | SARIF 2.1.0, WeasyPrint (PDF), SHA-256 proof bundles |
 | CI/CD | GitHub Actions (self-hosted runner), GitLab CI |
 | Benchmark data | ARVO, CyberGym |
-| Baseline | Semgrep (C rules) |
+| Baseline | Semgrep (C and C++ rules) |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- HOW IT WORKS -->
 ## How It Works
 
-1. **Ingest:** You submit a C project (archive or Git repository) with a build script, and optionally a crashing input. VYRE accepts C projects and rejects other input with a reason.
+1. **Ingest:** You submit a C, C++ or mixed C/C++ project (archive or Git repository) with a build script, and optionally a crashing input. VYRE detects the language and rejects a project with no C or C++ source, with a reason.
 2. **Rank:** A graph neural network (GATv2), trained on PrimeVul, ranks every function by how likely it is to be vulnerable and predicts a CWE category.
 3. **Fuzz:** VYRE fuzzes the ten highest-ranked functions with libFuzzer. It uses the project's own fuzz target when one reaches the function. If none does, a local LLM writes a harness, which VYRE keeps only if it builds, survives its seed inputs and reaches the function.
 4. **Confirm:** AddressSanitizer checks every crash inside a gVisor sandbox with no network access. A finding is Confirmed only when **the same input crashes in the same function in 3 out of 3 fresh runs**.
@@ -190,17 +193,20 @@ Every candidate ends in one of four states. The same states are used on every sc
 <td width="50%" valign="top">
 
 **🖥️ Web dashboard**
-* Live scan progress with a streaming log
+* Live scan progress as a pipeline timeline, with a streaming log
+* **Live view:** an opt-in 3D board of the pipeline that shows every running scan, for a wall display
 * Finding detail with the full evidence: sanitizer trace, crashing input, harness and GNN rank
 * Patch review with a unified diff and each re-verification check
+* **System map:** VYRE's services laid out by dependency, showing what a failing service affects
 * Sandbox monitor, system health, user management, audit log and settings
+* Dark and light themes
 
 </td>
 <td width="50%" valign="top">
 
 **📊 Evaluation and research**
 * CVE replay benchmark from ARVO / CyberGym, with any training-data overlap removed
-* Comparison with Semgrep's C rules and an LLM-only baseline
+* Comparison with Semgrep's C and C++ rules and an LLM-only baseline
 * Code-variation robustness testing (identifier renaming and dead-code insertion)
 * Every rate reported with a Wilson 95% confidence interval
 
@@ -230,7 +236,7 @@ These mockups show the requirements and are not final screen designs. All of the
 <summary><strong>🔍 Scanning: New Scan, Scan Progress, GNN Function Ranking</strong></summary>
 
 #### New Scan
-Submit a C project as an archive or Git repository, with a build script, an optional crashing input and a fuzz budget.
+Submit a C or C++ project as an archive or Git repository, with a build script, an optional crashing input and a fuzz budget.
 
 ![New Scan](docs/mockups/m01-new-scan.jpeg)
 
@@ -250,7 +256,7 @@ Functions ranked by the GNN, with predicted CWE, crash-frame match, harness stat
 <summary><strong>🐞 Findings and Patches: Dashboard, Findings List, Finding Detail, Patch Review</strong></summary>
 
 #### Dashboard
-A summary across all scanned C projects: Confirmed and Suspected counts, candidates per week, Confirmed findings by CWE, recent scans and CI gate results.
+A summary across all scanned projects: Confirmed and Suspected counts, candidates per week, Confirmed findings by CWE, recent scans and CI gate results.
 
 ![Dashboard](docs/mockups/m07-dashboard.jpeg)
 
@@ -295,7 +301,7 @@ Scoped API tokens, MCP server status, the tools it exposes, and a client configu
 <summary><strong>📊 Benchmark: Evaluation, Code Variation Testing</strong></summary>
 
 #### Evaluation
-Offline results on the frozen C test set: top-k hit rates by method, detection and false positives compared with the baselines, losses at each stage, and harness success.
+Offline results on the frozen C and C++ test set: top-k hit rates by method, detection and false positives compared with the baselines, losses at each stage, and harness success.
 
 ![Evaluation](docs/mockups/m18-evaluation.jpeg)
 
@@ -363,9 +369,9 @@ As far as we know, no open, locally run tool combines all four: learned function
 
 | ID | Objective |
 |---|---|
-| BO-1 | Zero Confirmed findings in the developer-fixed function on the fixed versions of the C test set |
-| BO-2 | Report detection and false positives for VYRE, an LLM-only baseline and Semgrep's C rules |
-| BO-3 | Report the GNN's top-1, top-5 and top-10 hit rates on unseen C projects against baselines and an RGCN ablation |
+| BO-1 | Zero Confirmed findings in the developer-fixed function on the fixed versions of the C and C++ test set |
+| BO-2 | Report detection and false positives for VYRE, an LLM-only baseline and Semgrep's C and C++ rules |
+| BO-3 | Report the GNN's top-1, top-5 and top-10 hit rates on unseen C and C++ projects against baselines and an RGCN ablation |
 | BO-4 | For each confirmed bug, show the ASan crash, and show that after the patch the input no longer crashes, the tests pass and a fuzz run is clean |
 | BO-5 | Accept a patch only when it passes the BO-4 checks, with at most three automatic attempts |
 | BO-6 | Report every rate with a Wilson 95% confidence interval, plus the dataset exclusion funnel |
@@ -379,9 +385,9 @@ As far as we know, no open, locally run tool combines all four: learned function
 <!-- SCOPE -->
 ## Scope and Limitations
 
-**In scope:** C projects (`.c` / `.h`), heap buffer overflows and use-after-free, local-only operation, a CI gate, a REST API and an MCP server.
+**In scope:** C, C++ and mixed C/C++ projects (`.c`, `.cpp`, `.cc`, `.cxx`, `.c++`, and headers `.h`, `.hpp`, `.hh`, `.hxx`), heap buffer overflows and use-after-free, local-only operation, a CI gate, a REST API and an MCP server.
 
-**Out of scope:** C++, web applications and WordPress plugins, binary-only analysis, runtime protection, and network intrusion detection.
+**Out of scope:** Other languages, web applications and WordPress plugins, binary-only analysis, runtime protection, and network intrusion detection.
 
 **Known limitations**
 * Only the top ten ranked functions are fuzzed, within a fixed budget (30 minutes per project by default).
@@ -396,19 +402,23 @@ As far as we know, no open, locally run tool combines all four: learned function
 <!-- USER ROLES -->
 ## User Roles
 
-| Action | Admin | Analyst | Evaluator | Viewer | CI token |
-|---|:-:|:-:|:-:|:-:|:-:|
-| View findings, evidence summaries and reports | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Export SARIF and PDF reports | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Start or cancel scans | ✅ | ✅ | ✅ | — | ✅ |
-| Download proof bundles | ✅ | ✅ | — | — | — |
-| Mark a finding as intended behaviour | ✅ | ✅ | — | — | — |
-| Approve generated fuzz harnesses | ✅ | ✅ | — | — | — |
-| Accept, edit or reject patches | ✅ | ✅ | — | — | — |
-| Run benchmarks and code-variation tests | ✅ | — | ✅ | — | — |
-| Create and revoke own API tokens | ✅ | ✅ | ✅ | — | — |
-| Configure the CI gate policy | ✅ | — | — | — | — |
-| Manage users and system settings | ✅ | — | — | — | — |
+VYRE has three roles: **Administrator**, **Analyst** and **Security Reader**. CI tokens are used by the pipeline gate. The Evaluator role was merged into Analyst, and the Viewer role was renamed Security Reader (SRS revision 1.1).
+
+| Action | Admin | Analyst | Security Reader | CI token |
+|---|:-:|:-:|:-:|:-:|
+| View findings, evidence summaries and reports | ✅ | ✅ | ✅ | ✅ |
+| Export SARIF and PDF reports | ✅ | ✅ | ✅ | ✅ |
+| Start or cancel scans | ✅ | ✅ | — | ✅ |
+| Download proof bundles and crashing inputs | ✅ | ✅ | — | — |
+| Mark a finding as intended behaviour | ✅ | ✅ | — | — |
+| Approve generated fuzz harnesses | ✅ | ✅ | — | — |
+| Accept, edit or reject patches | ✅ | ✅ | — | — |
+| Run benchmarks, code-variation tests and the dataset builder | ✅ | ✅ | — | — |
+| Create and revoke own API tokens | ✅ | ✅ | — | — |
+| Configure the CI gate policy | ✅ | — | — | — |
+| Manage users and system settings | ✅ | — | — | — |
+
+Only the user who started a scan, or an Administrator, can cancel it.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -438,7 +448,9 @@ Installation instructions will be added here when the source code is released.
 - [ ] Sandbox verification (gVisor + AddressSanitizer oracle)
 - [ ] Patch generation and re-verification
 - [ ] Reporting and CI gate (SARIF, PDF, proof bundle, GitHub Action)
-- [ ] Web dashboard
+- [x] Web dashboard prototype on a mock API: all 19 mockup screens, plus the Live view, System map and dark/light themes (Phase 1 demo, 10 Dec 2026)
+- [x] C++ and mixed C/C++ projects and three user roles, in the requirements and the dashboard (SRS revision 1.1)
+- [ ] FastAPI backend behind the dashboard
 - [ ] Access control, REST API and MCP server
 - [ ] CVE replay benchmark
 - [ ] Code-variation robustness testing
@@ -492,9 +504,9 @@ The source code is private for now. Recruiters and authorized reviewers can requ
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- MARKDOWN LINKS & IMAGES -->
-[status-shield]: https://img.shields.io/badge/status-in%20development-orange?style=for-the-badge
+[status-shield]: https://img.shields.io/badge/status-phase%201%20demo%20done-orange?style=for-the-badge
 [source-shield]: https://img.shields.io/badge/source-private-555?style=for-the-badge&logo=github
-[language-shield]: https://img.shields.io/badge/target-C%20programs-A8B9CC?style=for-the-badge&logo=c&logoColor=white
+[language-shield]: https://img.shields.io/badge/target-C%20%26%20C%2B%2B-A8B9CC?style=for-the-badge&logo=cplusplus&logoColor=white
 [fyp-shield]: https://img.shields.io/badge/FYP-2023--2027-1f6feb?style=for-the-badge
 [stars-shield]: https://img.shields.io/github/stars/CypherShade/vyre-overview.svg?style=for-the-badge
 [stars-url]: https://github.com/CypherShade/vyre-overview/stargazers
