@@ -29,7 +29,7 @@
     <a href="#about-the-project"><strong>Explore the project »</strong></a>
     <br />
     <br />
-    <a href="#mockups">View Mockups</a>
+    <a href="#screens">View Screens</a>
     &middot;
     <a href="#how-it-works">How It Works</a>
     &middot;
@@ -40,7 +40,7 @@
 </div>
 
 > [!NOTE]
-> This is the **public overview** of VYRE, a Final Year Project at COMSATS University Islamabad. The full source code is **private for now, for academic evaluation**. All screens shown here are requirement mockups with sample data.
+> This is the **public overview** of VYRE, a Final Year Project at COMSATS University Islamabad. The full source code is **private for now, for academic evaluation**. The screenshots here come from the working web dashboard, running on a mock API with sample data.
 
 > [!TIP]
 > **Latest update (12 Dec 2026):** the Phase 1 demo was held on 10 December 2026, with the full web dashboard running on a mock API. Since then VYRE supports **C, C++ and mixed C/C++ projects** (it was C only), and the user roles are now **Administrator, Analyst and Security Reader**. The requirements moved to SRS revision 1.1, *VYRE SRS (C and C++)*.
@@ -60,7 +60,7 @@
     <li><a href="#how-it-works">How It Works</a></li>
     <li><a href="#finding-states">Finding States</a></li>
     <li><a href="#key-features">Key Features</a></li>
-    <li><a href="#mockups">Mockups</a></li>
+    <li><a href="#screens">Screens</a></li>
     <li><a href="#how-vyre-is-different">How VYRE Is Different</a></li>
     <li><a href="#objectives">Objectives</a></li>
     <li><a href="#scope-and-limitations">Scope and Limitations</a></li>
@@ -77,7 +77,7 @@
 <!-- ABOUT THE PROJECT -->
 ## About The Project
 
-[![VYRE Dashboard][product-screenshot]](#mockups)
+[![VYRE Dashboard][product-screenshot]](#screens)
 
 VYRE is a locally hosted security analysis platform. It finds **memory-safety vulnerabilities in C and C++ projects**, such as heap buffer overflows (CWE-122) and use-after-free (CWE-416), and then **checks each one by running the code in an isolated sandbox**.
 
@@ -216,39 +216,49 @@ Every candidate ends in one of four states. The same states are used on every sc
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-<!-- MOCKUPS -->
-## Mockups
+<!-- SCREENS -->
+## Screens
 
-These mockups show the requirements and are not final screen designs. All of them use sample data. Click a section to expand it.
+These screenshots come from the working VYRE web dashboard (Phase 1, December 2026). It runs on a mock API with sample data, so the scans are simulated replays and ranking scores are placeholders until the backend, sandbox and ML phases are connected. The dark theme is the default; a light theme is one click away. Click a section to expand it.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/mockups/m09-finding-detail.jpeg" alt="Finding Detail"><p align="center"><sub><b>Finding Detail:</b> the full evidence for a Confirmed finding</sub></p></td>
-<td width="50%"><img src="docs/mockups/m04-patch-review.jpeg" alt="Patch Review"><p align="center"><sub><b>Patch Review:</b> the diff and each re-verification check</sub></p></td>
+<td width="50%"><img src="docs/screens/s09-finding-detail.jpeg" alt="Finding Detail"><p align="center"><sub><b>Finding Detail:</b> the full evidence for a Confirmed finding</sub></p></td>
+<td width="50%"><img src="docs/screens/s02-scan-progress.jpeg" alt="Scan Progress"><p align="center"><sub><b>Scan Progress:</b> the pipeline as a live timeline</sub></p></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/mockups/m02-scan-progress.jpeg" alt="Scan Progress"><p align="center"><sub><b>Scan Progress:</b> pipeline stages and a live log</sub></p></td>
-<td width="50%"><img src="docs/mockups/m18-evaluation.jpeg" alt="Evaluation"><p align="center"><sub><b>Evaluation:</b> VYRE compared with the baselines</sub></p></td>
+<td width="50%"><img src="docs/screens/s20-live-view.jpeg" alt="Live view"><p align="center"><sub><b>Live view:</b> every running scan on a 3D board of the pipeline</sub></p></td>
+<td width="50%"><img src="docs/screens/s21-system-map.jpeg" alt="System map"><p align="center"><sub><b>System map:</b> services by dependency, and what a problem affects</sub></p></td>
 </tr>
 </table>
 
 <details>
-<summary><strong>🔍 Scanning: New Scan, Scan Progress, GNN Function Ranking</strong></summary>
+<summary><strong>🔍 Scanning: New Scan, Scan Progress, Scans, Live view, GNN Function Ranking</strong></summary>
 
 #### New Scan
-Submit a C or C++ project as an archive or Git repository, with a build script, an optional crashing input and a fuzz budget.
+Submit a C, C++ or mixed C/C++ project as an archive or Git repository. VYRE checks the archive, detects the language and build script, and lets you choose the vulnerability classes, a crashing input and a fuzz budget.
 
-![New Scan](docs/mockups/m01-new-scan.jpeg)
+![New Scan](docs/screens/s01-new-scan.jpeg)
 
 #### Scan Progress
-Each pipeline stage with its state and duration, plus a live log of build, sanitizer and fuzzing events.
+Each pipeline stage on a timeline, with a playhead while the scan runs, input replays and the Confirmed crash marked. A Stages tab and a live log sit underneath.
 
-![Scan Progress](docs/mockups/m02-scan-progress.jpeg)
+![Scan Progress](docs/screens/s02-scan-progress.jpeg)
+
+#### Scans
+Every scan with its state, current stage and results.
+
+![Scans](docs/screens/s23-scans.jpeg)
+
+#### Live view
+An opt-in 3D board of VYRE's stages with one token per running scan. A token moves only when its scan reaches the next stage, and a red pulse appears only when a crash is confirmed 3 of 3. A text list and an event log carry the same information for screen readers.
+
+![Live view](docs/screens/s20-live-view.jpeg)
 
 #### GNN Function Ranking
-Functions ranked by the GNN, with predicted CWE, crash-frame match, harness status and a comparison with the baselines.
+Functions ranked by likelihood of being vulnerable, with the predicted CWE, a CPG graph view and a comparison with the baselines. Scores are clearly labelled as placeholders until the GATv2 ranker is trained.
 
-![GNN Function Ranking](docs/mockups/m03-gnn-function-ranking.jpeg)
+![GNN Function Ranking](docs/screens/s03-gnn-function-ranking.jpeg)
 
 </details>
 
@@ -256,24 +266,24 @@ Functions ranked by the GNN, with predicted CWE, crash-frame match, harness stat
 <summary><strong>🐞 Findings and Patches: Dashboard, Findings List, Finding Detail, Patch Review</strong></summary>
 
 #### Dashboard
-A summary across all scanned projects: Confirmed and Suspected counts, candidates per week, Confirmed findings by CWE, recent scans and CI gate results.
+A summary across all scanned C and C++ projects: Confirmed and Suspected counts, candidates per week, Confirmed findings by class, recent scans and CI gate results.
 
-![Dashboard](docs/mockups/m07-dashboard.jpeg)
+![Dashboard](docs/screens/s07-dashboard.jpeg)
 
 #### Findings List
-All findings with their state, location, CWE, the harness or reason, and the patch state.
+All findings with their state, CWE, harness or reason, project and scan. Filters are kept in the URL, and the filtered list exports as SARIF.
 
-![Findings List](docs/mockups/m08-findings-list.jpeg)
+![Findings List](docs/screens/s08-findings-list.jpeg)
 
 #### Finding Detail
-The faulting line, the AddressSanitizer report, the GNN triage, the harness, the crashing input in hex, and the patch verification.
+The crashing input in hex, the AddressSanitizer report, the faulting line, the GNN triage, the harness and the patch state.
 
-![Finding Detail](docs/mockups/m09-finding-detail.jpeg)
+![Finding Detail](docs/screens/s09-finding-detail.jpeg)
 
 #### Patch Review
-The patch queue, the unified diff, each re-verification check, and a comparison with the developer's fix.
+The patch queue, the unified diff, each re-verification check with expected and observed values, and a comparison with the developer's fix.
 
-![Patch Review](docs/mockups/m04-patch-review.jpeg)
+![Patch Review](docs/screens/s04-patch-review.jpeg)
 
 </details>
 
@@ -281,70 +291,91 @@ The patch queue, the unified diff, each re-verification check, and a comparison 
 <summary><strong>🔗 Reports and Integrations: Reports, CI/CD, API Tokens and MCP Server</strong></summary>
 
 #### Reports and Export
-SARIF 2.1.0, proof bundle and PDF report downloads.
+SARIF 2.1.0, proof bundles with a SHA-256 manifest, and PDF reports.
 
-![Reports and Export](docs/mockups/m05-reports-and-export.jpeg)
+![Reports and Export](docs/screens/s05-reports-and-export.jpeg)
 
 #### CI/CD Integration
 GitHub Actions and GitLab CI setup, the gate policy, and connected repositories.
 
-![CI/CD Integration](docs/mockups/m06-ci-cd-integration.jpeg)
+![CI/CD Integration](docs/screens/s06-ci-cd-integration.jpeg)
 
 #### API Tokens and MCP Server
-Scoped API tokens, MCP server status, the tools it exposes, and a client configuration you can copy.
+Scoped, expiring API tokens, MCP server status, the tools it exposes, and a client configuration you can copy.
 
-![API Tokens and MCP Server](docs/mockups/m14-api-tokens-and-mcp-server.jpeg)
+![API Tokens and MCP Server](docs/screens/s14-api-tokens-and-mcp-server.jpeg)
 
 </details>
 
 <details>
-<summary><strong>📊 Benchmark: Evaluation, Code Variation Testing</strong></summary>
+<summary><strong>📊 Benchmark: Evaluation, Dataset Builder, Code Variation Testing</strong></summary>
 
 #### Evaluation
-Offline results on the frozen C and C++ test set: top-k hit rates by method, detection and false positives compared with the baselines, losses at each stage, and harness success.
+Top-k hit rates by method, detection and false positives against the baselines, losses at each stage and harness success, each rate with a Wilson 95% interval.
 
-![Evaluation](docs/mockups/m18-evaluation.jpeg)
+![Evaluation](docs/screens/s18-evaluation.jpeg)
+
+#### Dataset Builder
+The exclusion funnel from ARVO and CyberGym candidates to the frozen C and C++ test set, with training-data overlap removed.
+
+![Dataset Builder](docs/screens/s22-dataset-builder.jpeg)
 
 #### Code Variation Testing
-How the results change under identifier renaming and dead-code insertion, tested on benchmark copies that keep the same behaviour.
+How the results change under identifier renaming and dead-code insertion, on benchmark copies that keep the same behaviour.
 
-![Code Variation Testing](docs/mockups/m19-code-variation-testing.jpeg)
+![Code Variation Testing](docs/screens/s19-code-variation-testing.jpeg)
 
 </details>
 
 <details>
-<summary><strong>⚙️ Administration: Sign In, Users, Profile, Settings, Sandbox Monitor, System Health, Audit Log</strong></summary>
+<summary><strong>⚙️ Administration: Sign In, Users, Profile, Settings, Sandbox Monitor, System Health, System Map, Audit Log</strong></summary>
 
 #### Sign In
-![Sign In](docs/mockups/m12-sign-in.jpeg)
+![Sign In](docs/screens/s12-sign-in.jpeg)
 
 #### User Management
-![User Management](docs/mockups/m13-user-management.jpeg)
+![User Management](docs/screens/s13-user-management.jpeg)
 
 #### My Profile
-![My Profile](docs/mockups/m15-my-profile.jpeg)
+![My Profile](docs/screens/s15-my-profile.jpeg)
 
 #### System Settings
 Local LLM, sandbox, GNN ranker and fuzzing defaults.
 
-![System Settings](docs/mockups/m16-system-settings.jpeg)
+![System Settings](docs/screens/s16-system-settings.jpeg)
 
 #### Sandbox Monitor
 Running gVisor sandboxes with their build and run steps, network state and resource use.
 
-![Sandbox Monitor](docs/mockups/m10-sandbox-monitor.jpeg)
+![Sandbox Monitor](docs/screens/s10-sandbox-monitor.jpeg)
 
 #### System Health
 The status of every local service VYRE depends on, and disk usage.
 
-![System Health](docs/mockups/m11-system-health.jpeg)
+![System Health](docs/screens/s11-system-health.jpeg)
+
+#### System Map
+The same services laid out by dependency. Select a service to see what stops if it goes down and what it needs.
+
+![System Map](docs/screens/s21-system-map.jpeg)
 
 #### Audit Log
 Every sensitive action, with who did it and when. Entries cannot be edited.
 
-![Audit Log](docs/mockups/m17-audit-log.jpeg)
+![Audit Log](docs/screens/s17-audit-log.jpeg)
 
 </details>
+
+<details>
+<summary><strong>🌗 Light theme</strong></summary>
+
+![Dashboard, light theme](docs/screens/s07-dashboard-light.jpeg)
+
+![Finding Detail, light theme](docs/screens/s09-finding-detail-light.jpeg)
+
+</details>
+
+The original requirement mockups from the SRS are kept in [`docs/mockups`](docs/mockups).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -514,7 +545,7 @@ The source code is private for now. Recruiters and authorized reviewers can requ
 [contact-url]: #contact
 [scope-url]: #scope-and-limitations
 [team-url]: #team
-[product-screenshot]: docs/mockups/m07-dashboard.jpeg
+[product-screenshot]: docs/screens/s07-dashboard.jpeg
 [Python-badge]: https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white
 [Python-url]: https://www.python.org/
 [FastAPI-badge]: https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white
